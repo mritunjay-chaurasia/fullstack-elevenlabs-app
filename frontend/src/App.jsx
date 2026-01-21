@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Link, Navigate } from 'react-router-dom';
+import { Routes, Route, NavLink, Navigate } from 'react-router-dom';
 import { ProtectedRoute } from './routes/ProtectedRoute.jsx';
 import Login from './pages/auth/Login.jsx';
 import SignUp from './pages/auth/SignUp.jsx';
@@ -8,28 +8,32 @@ import Agents from './pages/Agents.jsx';
 import Conversations from './pages/Conversations.jsx';
 import Logs from './pages/Logs.jsx';
 import { useAuth } from './hooks/useAuth.jsx';
+import './styles/ui.css';
 
 function Nav() {
   const { session, signOut } = useAuth();
   return (
-    <nav style={{ display: 'flex', gap: 12, padding: 12, borderBottom: '1px solid #ddd' }}>
-      <Link to="/">Users</Link>
-      <Link to="/agents">Agents</Link>
-      <Link to="/conversations">Conversations</Link>
-      <Link to="/logs">Activity Logs</Link>
-      <span style={{ marginLeft: 'auto' }}>
+    <nav className="navbar">
+      <div className="brand">ElevenLabs Admin</div>
+      <div className="nav-items">
+        <NavLink className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} to="/">Users</NavLink>
+        <NavLink className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} to="/agents">Agents</NavLink>
+        <NavLink className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} to="/conversations">Conversations</NavLink>
+        <NavLink className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} to="/logs">Activity Logs</NavLink>
+      </div>
+      <div className="nav-right">
         {session ? (
           <>
-            <span style={{ marginRight: 8 }}>{session.user?.email}</span>
-            <button onClick={signOut}>Logout</button>
+            <span className="badge">{session.user?.email}</span>
+            <button type="button" className="btn btn-ghost" onClick={signOut}>Logout</button>
           </>
         ) : (
           <>
-            <Link to="/login" style={{ marginRight: 8 }}>Login</Link>
-            <Link to="/signup">Sign Up</Link>
+            <NavLink className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} to="/login">Login</NavLink>
+            <NavLink className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} to="/signup">Sign Up</NavLink>
           </>
         )}
-      </span>
+      </div>
     </nav>
   );
 }

@@ -15,7 +15,10 @@ async function getAgents(req, res, next) {
     );
     res.json({ synced, data: rows || [] });
   } catch (err) {
-    next(err);
+    return res.status(err.response?.status || 500).json({
+      success: false,
+      error: err.response?.data || err.message,
+    });
   }
 }
 
@@ -61,7 +64,10 @@ async function getConversations(req, res, next) {
       },
     });
   } catch (err) {
-    next(err);
+    return res.status(err.response?.status || 500).json({
+      success: false,
+      error: err.response?.data || err.message,
+    });
   }
 }
 

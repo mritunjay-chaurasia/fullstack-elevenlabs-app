@@ -3,6 +3,7 @@ import Loader from '../components/Loader.jsx';
 import Pagination from '../components/Pagination.jsx';
 import { createUser, listUsers, updateUser, softDeleteUser } from '../apis/users.api.js';
 import { addLog } from '../apis/logs.api.js';
+import '../styles/ui.css';
 
 export default function Users() {
   const [query, setQuery] = useState({ search: '', role: '', status: '', page: 1, limit: 10 });
@@ -58,82 +59,147 @@ export default function Users() {
   };
 
   return (
-    <div>
-      <h2>Users</h2>
-
-      <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-        <input placeholder="Search name/email" value={query.search} onChange={(e) => setQuery(q => ({ ...q, search: e.target.value, page: 1 }))} />
-        <select value={query.role} onChange={(e) => setQuery(q => ({ ...q, role: e.target.value, page: 1 }))}>
-          <option value="">All roles</option>
-          <option value="user">user</option>
-          <option value="admin">admin</option>
-        </select>
-        <select value={query.status} onChange={(e) => setQuery(q => ({ ...q, status: e.target.value, page: 1 }))}>
-          <option value="">All status</option>
-          <option value="active">active</option>
-          <option value="inactive">inactive</option>
-        </select>
-        <button onClick={() => fetchData()}>Apply</button>
+    <div className="page">
+      <div className="page-header">
+        <h2>Users</h2>
+        <div className="controls">
+          <button className="btn btn-ghost" onClick={() => fetchData()}>Refresh</button>
+        </div>
       </div>
 
-      <form onSubmit={onSubmit} style={{ display: 'grid', gap: 8, maxWidth: 600, marginBottom: 16 }}>
-        <h3>{form.id ? 'Edit User' : 'Add User'}</h3>
-        <input placeholder="Name" value={form.name} onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))} required />
-        <input type="email" placeholder="Email" value={form.email} onChange={(e) => setForm(f => ({ ...f, email: e.target.value }))} required />
-        <div style={{ display: 'flex', gap: 8 }}>
-          <select value={form.role} onChange={(e) => setForm(f => ({ ...f, role: e.target.value }))}>
+      <div className="card" style={{ marginBottom: 12 }}>
+        <div className="controls">
+          <input
+            className="input"
+            placeholder="Search name/email"
+            value={query.search}
+            onChange={(e) => setQuery(q => ({ ...q, search: e.target.value, page: 1 }))}
+          />
+          <select
+            className="select"
+            value={query.role}
+            onChange={(e) => setQuery(q => ({ ...q, role: e.target.value, page: 1 }))}
+          >
+            <option value="">All roles</option>
             <option value="user">user</option>
             <option value="admin">admin</option>
           </select>
-          <select value={form.status} onChange={(e) => setForm(f => ({ ...f, status: e.target.value }))}>
+          <select
+            className="select"
+            value={query.status}
+            onChange={(e) => setQuery(q => ({ ...q, status: e.target.value, page: 1 }))}
+          >
+            <option value="">All status</option>
+            <option value="active">active</option>
+            <option value="inactive">inactive</option>
+          </select>
+          <button className="btn btn-primary" onClick={() => fetchData()}>Apply</button>
+        </div>
+      </div>
+
+      <form onSubmit={onSubmit} className="card" style={{ marginBottom: 12, maxWidth: 800 }}>
+        <h3 style={{ marginTop: 0 }}>{form.id ? 'Edit User' : 'Add User'}</h3>
+        <div className="form-grid">
+          <input
+            className="input"
+            placeholder="Name"
+            value={form.name}
+            onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))}
+            required
+          />
+          <input
+            className="input"
+            type="email"
+            placeholder="Email"
+            value={form.email}
+            onChange={(e) => setForm(f => ({ ...f, email: e.target.value }))}
+            required
+          />
+          <select
+            className="select"
+            value={form.role}
+            onChange={(e) => setForm(f => ({ ...f, role: e.target.value }))}
+          >
+            <option value="user">user</option>
+            <option value="admin">admin</option>
+          </select>
+          <select
+            className="select"
+            value={form.status}
+            onChange={(e) => setForm(f => ({ ...f, status: e.target.value }))}
+          >
             <option value="active">active</option>
             <option value="inactive">inactive</option>
           </select>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button disabled={saving}>{saving ? 'Saving...' : (form.id ? 'Update' : 'Create')}</button>
-          {form.id && <button type="button" onClick={() => setForm({ id: null, name: '', email: '', role: 'user', status: 'active' })}>Cancel</button>}
+        <div className="form-row" style={{ marginTop: 8 }}>
+          <button className="btn btn-primary" disabled={saving}>
+            {saving ? 'Saving...' : (form.id ? 'Update' : 'Create')}
+          </button>
+          {form.id && (
+            <button
+              className="btn btn-ghost"
+              type="button"
+              onClick={() => setForm({ id: null, name: '', email: '', role: 'user', status: 'active' })}
+            >
+              Cancel
+            </button>
+          )}
         </div>
-        {error && <div style={{ color: 'red' }}>{error}</div>}
+        {error && <div style={{ color: '#ffb3b3', marginTop: 6 }}>{error}</div>}
       </form>
 
       {loading ? <Loader /> : (
-        <>
-          <table border="1" cellPadding="6" style={{ borderCollapse: 'collapse', width: '100%' }}>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Created</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.data.map(u => (
-                <tr key={u.id}>
-                  <td>{u.id}</td>
-                  <td>{u.name}</td>
-                  <td>{u.email}</td>
-                  <td>{u.role}</td>
-                  <td>{u.status}</td>
-                  <td>{new Date(u.created_at).toLocaleString()}</td>
-                  <td>
-                    <button onClick={() => onEdit(u)}>Edit</button>{' '}
-                    <button onClick={() => onDelete(u.id)}>Delete</button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="card">
+          {data.data.length === 0 ? (
+            <div className="empty-state">No users found. Try adjusting filters or add a new user.</div>
+          ) : (
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th style={{ width: 140 }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.data.map(u => (
+                    <tr key={u.id}>
+                      <td>{u.id}</td>
+                      <td>{u.name}</td>
+                      <td>{u.email}</td>
+                      <td>
+                        <span className="badge">{u.role}</span>
+                      </td>
+                      <td>
+                        <span className={u.status === 'active' ? 'badge badge-success' : 'badge badge-muted'}>
+                          {u.status}
+                        </span>
+                      </td>
+                      <td>{new Date(u.created_at).toLocaleString()}</td>
+                      <td>
+                        <div className="form-row">
+                          <button className="btn btn-ghost" onClick={() => onEdit(u)}>Edit</button>
+                          <button className="btn btn-danger" onClick={() => onDelete(u.id)}>Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <Pagination
             page={data.meta.page}
             totalPages={data.meta.totalPages || 1}
             onChange={(p) => setQuery(q => ({ ...q, page: p }))}
           />
-        </>
+        </div>
       )}
     </div>
   );
